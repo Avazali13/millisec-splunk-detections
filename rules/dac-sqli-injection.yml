@@ -3,7 +3,7 @@ description: "Detects SQL injection payloads (UNION SELECT, boolean/time-based, 
 owasp: "A03:2021 - Injection"
 mitre_attack: "T1190 - Exploit Public-Facing Application"
 severity: 4
-cron_schedule: "*/5 * * * *"
+cron_schedule: "*/10 * * * *"
 earliest: "-15m"
 search: |
   index=web sourcetype=nginx:access
