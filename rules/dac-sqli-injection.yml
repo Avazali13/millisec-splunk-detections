@@ -1,0 +1,13 @@
+name: "DAC - SQL Injection Detected"
+description: "Detects SQL injection payloads (UNION SELECT, boolean/time-based, schema enumeration) in URL-decoded nginx request URIs."
+owasp: "A03:2021 - Injection"
+mitre_attack: "T1190 - Exploit Public-Facing Application"
+severity: 4
+cron_schedule: "*/5 * * * *"
+earliest: "-15m"
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(uri)
+  | rex field=uri_dec "(?i)(?<sqli>union\s+select|or\s+1=1|information_schema|sleep\(|benchmark\(|xp_cmdshell|--)"
+  | where isnotnull(sqli)
+  | stats count values(uri_dec) as payloads dc(sqli) as technique_count by src_ip, user_agent
