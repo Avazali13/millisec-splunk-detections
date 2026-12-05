@@ -1,0 +1,14 @@
+name: "DAC - Command Injection Detected"
+description: "Detects OS command injection: shell metacharacters chained with common reconnaissance, download or reverse-shell utilities."
+owasp: "A03:2021 - Injection"
+mitre_attack: "T1059 - Command and Scripting Interpreter"
+severity: 5
+cron_schedule: "2-59/5 * * * *"
+earliest: "-15m"
+false_positives: "Admin consoles that intentionally accept shell-like input (should be allow-listed by URI)."
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(urldecode(uri))
+  | rex field=uri_dec "(?i)(?<cmdi>;\s*(cat|ls|id|whoami|uname|wget|curl|nc|bash)\b|\|\s*(nc|bash|sh)\b|&&\s*(cat|id|whoami|wget|curl)\b|/bin/(ba)?sh)"
+  | where isnotnull(cmdi)
+  | stats count values(uri_dec) as payloads by src_ip, user_agent

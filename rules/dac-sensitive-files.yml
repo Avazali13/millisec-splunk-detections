@@ -1,0 +1,15 @@
+name: "DAC - Sensitive File Access Attempt"
+description: "Detects requests for sensitive files and admin interfaces (.env, .git, backups, SSH/AWS keys, admin panels) and flags whether the content was exposed."
+owasp: "A05:2021 - Security Misconfiguration"
+mitre_attack: "T1552.001 - Credentials In Files"
+severity: 4
+cron_schedule: "*/5 * * * *"
+earliest: "-15m"
+false_positives: "Administrators using /admin or /wp-admin from known management IPs (allow-list them)."
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(urldecode(uri))
+  | rex field=uri_dec "(?i)(?<sensitive>/\.env|/\.git|/\.ssh|/\.aws|/wp-login|/wp-admin|/phpmyadmin|/server-status|/admin|\.sql|\.bak)"
+  | where isnotnull(sensitive)
+  | eval outcome=if(status=200,"EXPOSED","denied_or_missing")
+  | stats count values(uri_dec) as paths by src_ip, status, outcome

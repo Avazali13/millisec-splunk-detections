@@ -1,0 +1,14 @@
+name: "DAC - High Request Rate DoS"
+description: "Detects a single source exceeding 30 requests within one minute, indicating HTTP flood or aggressive automated crawling."
+owasp: "A04:2021 - Insecure Design"
+mitre_attack: "T1498 - Network Denial of Service"
+severity: 4
+cron_schedule: "*/5 * * * *"
+earliest: "-5m"
+false_positives: "Search-engine crawlers, load tests, or API clients without rate limiting."
+search: |
+  index=web sourcetype=nginx:access
+  | bin _time span=1m
+  | stats count by _time, src_ip
+  | where count>=30
+  | sort - count

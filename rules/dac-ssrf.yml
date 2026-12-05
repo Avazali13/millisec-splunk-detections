@@ -1,0 +1,14 @@
+name: "DAC - SSRF Attempt Detected"
+description: "Detects Server-Side Request Forgery: URL-type parameters pointing at cloud metadata endpoints, loopback addresses or non-HTTP schemes."
+owasp: "A10:2021 - Server-Side Request Forgery"
+mitre_attack: "T1190 - Exploit Public-Facing Application"
+severity: 5
+cron_schedule: "4-59/5 * * * *"
+earliest: "-15m"
+false_positives: "Webhook or URL-preview features that legitimately fetch internal URLs."
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(urldecode(uri))
+  | rex field=uri_dec "(?i)[?&](?:url|uri|dest|redirect|target|callback|fetch|image|file)=[^&\s]*(?<ssrf>169\.254\.169\.254|metadata\.google\.internal|localhost|127\.0\.0\.1|file://|gopher://|dict://)"
+  | where isnotnull(ssrf)
+  | stats count values(uri_dec) as payloads by src_ip, user_agent

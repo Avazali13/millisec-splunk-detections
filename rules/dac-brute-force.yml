@@ -1,0 +1,14 @@
+name: "DAC - Brute Force Login Detected"
+description: "Detects repeated failed authentication (HTTP 401) against login endpoints from a single source within the search window."
+owasp: "A07:2021 - Identification and Authentication Failures"
+mitre_attack: "T1110 - Brute Force"
+severity: 4
+cron_schedule: "3-59/5 * * * *"
+earliest: "-15m"
+false_positives: "Users who forgot their password; NAT gateways with many users behind one IP."
+search: |
+  index=web sourcetype=nginx:access uri IN ("/api/login","/login","/wp-login.php") status=401
+  | stats count min(_time) as first_seen max(_time) as last_seen by src_ip
+  | where count>=5
+  | eval duration_sec=last_seen-first_seen
+  | convert ctime(first_seen) ctime(last_seen)

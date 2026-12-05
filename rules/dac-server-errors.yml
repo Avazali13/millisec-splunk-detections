@@ -1,0 +1,12 @@
+name: "DAC - Repeated Server Errors From Single Source"
+description: "Detects a source triggering repeated 5xx server errors, which can indicate fuzzing, injection testing or a denial-of-service attempt against fragile code."
+owasp: "A05:2021 - Security Misconfiguration"
+mitre_attack: "T1499.004 - Endpoint DoS: Application or System Exploitation"
+severity: 3
+cron_schedule: "2-59/5 * * * *"
+earliest: "-15m"
+false_positives: "Genuine application bug or backend outage affecting normal users."
+search: |
+  index=web sourcetype=nginx:access status>=500
+  | stats count dc(uri) as distinct_uris values(status) as status_codes by src_ip
+  | where count>=3

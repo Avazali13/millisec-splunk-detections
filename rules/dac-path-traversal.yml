@@ -1,0 +1,14 @@
+name: "DAC - Path Traversal LFI Detected"
+description: "Detects directory traversal and local file inclusion attempts, including single and double URL-encoded variants, targeting system files."
+owasp: "A01:2021 - Broken Access Control"
+mitre_attack: "T1083 - File and Directory Discovery"
+severity: 4
+cron_schedule: "1-59/5 * * * *"
+earliest: "-15m"
+false_positives: "Applications that legitimately use relative paths in query parameters."
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(urldecode(uri))
+  | rex field=uri_dec "(?i)(?<traversal>\.\./|/etc/passwd|/etc/shadow|/proc/self/environ|boot\.ini|win\.ini)"
+  | where isnotnull(traversal)
+  | stats count values(uri_dec) as payloads by src_ip, status

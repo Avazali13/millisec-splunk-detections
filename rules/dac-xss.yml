@@ -1,0 +1,14 @@
+name: "DAC - XSS Detected"
+description: "Detects reflected/stored XSS payloads (script tags, event handlers, javascript: URIs, cookie theft) in double URL-decoded request URIs."
+owasp: "A03:2021 - Injection"
+mitre_attack: "T1189 - Drive-by Compromise"
+severity: 4
+cron_schedule: "*/5 * * * *"
+earliest: "-15m"
+false_positives: "Rich-text editors or legitimate pages that pass HTML in query strings."
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(urldecode(uri))
+  | rex field=uri_dec "(?i)(?<xss><script|onerror\s*=|onload\s*=|javascript:|alert\(|document\.cookie|<img|<svg)"
+  | where isnotnull(xss)
+  | stats count values(uri_dec) as payloads dc(xss) as technique_count by src_ip, user_agent

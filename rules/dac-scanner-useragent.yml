@@ -1,0 +1,13 @@
+name: "DAC - Scanner Recon Tool Detected"
+description: "Detects well-known offensive security and scanning tools by User-Agent (sqlmap, nikto, nmap, nuclei, masscan, gobuster, wpscan, hydra)."
+owasp: "A06:2021 - Vulnerable and Outdated Components"
+mitre_attack: "T1595.002 - Active Scanning: Vulnerability Scanning"
+severity: 3
+cron_schedule: "*/5 * * * *"
+earliest: "-15m"
+false_positives: "Authorized vulnerability scans (Nessus/Acunetix IPs must be allow-listed)."
+search: |
+  index=web sourcetype=nginx:access
+  | rex field=user_agent "(?i)(?<tool>sqlmap|nikto|nmap|nuclei|masscan|dirbuster|gobuster|wpscan|hydra)"
+  | where isnotnull(tool)
+  | stats count values(uri) as paths by src_ip, tool

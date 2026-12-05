@@ -1,0 +1,13 @@
+name: "DAC - Brute Force Followed By Successful Login"
+description: "Correlation rule: repeated login failures followed by a successful login from the same source, indicating a probable account compromise."
+owasp: "A07:2021 - Identification and Authentication Failures"
+mitre_attack: "T1110 - Brute Force"
+severity: 5
+cron_schedule: "4-59/5 * * * *"
+earliest: "-30m"
+false_positives: "User who mistyped the password several times and then logged in successfully."
+search: |
+  index=web sourcetype=nginx:access uri="/api/login" (status=401 OR status=200)
+  | stats count(eval(status=401)) as failures min(eval(if(status=401,_time,null()))) as first_failure max(eval(if(status=200,_time,null()))) as last_success by src_ip
+  | where failures>=5 AND isnotnull(last_success) AND last_success>first_failure
+  | convert ctime(first_failure) ctime(last_success)

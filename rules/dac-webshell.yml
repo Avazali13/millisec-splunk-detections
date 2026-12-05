@@ -1,0 +1,14 @@
+name: "DAC - Web Shell Activity Detected"
+description: "Detects access to executable scripts inside upload or static directories and command-style parameters, which are common web shell indicators."
+owasp: "A08:2021 - Software and Data Integrity Failures"
+mitre_attack: "T1505.003 - Server Software Component: Web Shell"
+severity: 5
+cron_schedule: "*/5 * * * *"
+earliest: "-15m"
+false_positives: "Legitimate CMS plugins that execute scripts from upload folders (rare, should be reviewed)."
+search: |
+  index=web sourcetype=nginx:access
+  | eval uri_dec=urldecode(urldecode(uri))
+  | rex field=uri_dec "(?i)(?<webshell>/(uploads?|files|images|tmp|static)/[^?\s]*\.(php[0-9]?|phtml|jsp|jspx|asp|aspx)|[?&](cmd|exec|shell)=|c99|r57|b374k|wso\.php)"
+  | where isnotnull(webshell)
+  | stats count values(uri_dec) as paths by src_ip, status
