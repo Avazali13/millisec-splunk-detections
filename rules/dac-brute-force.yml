@@ -6,6 +6,10 @@ severity: 4
 cron_schedule: "3-59/5 * * * *"
 earliest: "-15m"
 false_positives: "Users who forgot their password; NAT gateways with many users behind one IP."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "Failed logins: $result.count$"
 search: |
   index=web sourcetype=nginx:access uri IN ("/api/login","/login","/wp-login.php") status=401
   | stats count min(_time) as first_seen max(_time) as last_seen by src_ip

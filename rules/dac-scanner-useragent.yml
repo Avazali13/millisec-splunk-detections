@@ -6,6 +6,10 @@ severity: 3
 cron_schedule: "*/5 * * * *"
 earliest: "-15m"
 false_positives: "Authorized vulnerability scans (Nessus/Acunetix IPs must be allow-listed)."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "Tool: $result.tool$ Paths: $result.paths$"
 search: |
   index=web sourcetype=nginx:access
   | rex field=user_agent "(?i)(?<tool>sqlmap|nikto|nmap|nuclei|masscan|dirbuster|gobuster|wpscan|hydra)"

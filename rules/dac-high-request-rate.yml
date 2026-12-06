@@ -6,6 +6,10 @@ severity: 4
 cron_schedule: "*/5 * * * *"
 earliest: "-5m"
 false_positives: "Search-engine crawlers, load tests, or API clients without rate limiting."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "Requests per minute: $result.count$"
 search: |
   index=web sourcetype=nginx:access
   | bin _time span=1m

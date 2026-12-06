@@ -6,6 +6,10 @@ severity: 5
 cron_schedule: "4-59/5 * * * *"
 earliest: "-30m"
 false_positives: "User who mistyped the password several times and then logged in successfully."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "Failed logins: $result.failures$ then SUCCESS at $result.last_success$ (possible account compromise)"
 search: |
   index=web sourcetype=nginx:access uri="/api/login" (status=401 OR status=200)
   | stats count(eval(status=401)) as failures min(eval(if(status=401,_time,null()))) as first_failure max(eval(if(status=200,_time,null()))) as last_success by src_ip

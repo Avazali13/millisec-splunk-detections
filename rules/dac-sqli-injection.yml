@@ -5,6 +5,11 @@ mitre_attack: "T1190 - Exploit Public-Facing Application"
 severity: 4
 cron_schedule: "*/10 * * * *"
 earliest: "-15m"
+false_positives: "Security testing tools run by authorized staff; developers testing queries in staging."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "Payload: $result.payloads$"
 search: |
   index=web sourcetype=nginx:access
   | eval uri_dec=urldecode(uri)

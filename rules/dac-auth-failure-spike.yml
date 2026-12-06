@@ -6,6 +6,10 @@ severity: 3
 cron_schedule: "1-59/5 * * * *"
 earliest: "-15m"
 false_positives: "Misconfigured clients or expired sessions repeatedly calling protected endpoints."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "401/403 count: $result.count$ distinct URIs: $result.distinct_uris$"
 search: |
   index=web sourcetype=nginx:access (status=401 OR status=403)
   | stats count dc(uri) as distinct_uris values(uri) as paths by src_ip

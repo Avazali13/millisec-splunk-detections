@@ -6,6 +6,10 @@ severity: 3
 cron_schedule: "1-59/5 * * * *"
 earliest: "-15m"
 false_positives: "Broken links after a site migration hit by a single crawler."
+notify: "telegram"
+suppress_field: "src_ip"
+suppress_period: "15m"
+alert_detail: "Distinct 404 URIs: $result.distinct_404$"
 search: |
   index=web sourcetype=nginx:access status=404
   | stats count dc(uri) as distinct_404 by src_ip
